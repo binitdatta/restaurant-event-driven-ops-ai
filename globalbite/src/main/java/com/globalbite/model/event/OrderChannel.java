@@ -1,0 +1,6 @@
+package com.globalbite.model.event;
+
+public enum OrderChannel {
+    POS, KIOSK, MOBILE_APP, ONLINE, PARTNER_DOORDASH, PARTNER_UBEREATS,
+    PARTNER_DELIVEROO, PARTNER_TALABAT, PARTNER_ZOMATO, PARTNER_OTHER
+}

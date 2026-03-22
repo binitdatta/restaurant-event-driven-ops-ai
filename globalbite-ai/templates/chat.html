@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% block title %}GlobalBite AI Analyst{% endblock %}
+
+{% block head_extra %}
+<style>
+.chat-layout { display: flex; height: calc(100vh - 62px); overflow: hidden; }
+.sidebar     { width: 280px; min-width: 280px; border-right: 1px solid var(--border); overflow-y: auto; padding: 1rem; background: var(--surface); }
+.chat-main   { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.messages    { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.input-bar   { padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface); }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+
+    <!-- ── Sidebar ──────────────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-section-label">Suggested Questions</div>
+
+        {% set suggestions = [
+            ("Sales & Revenue", "fa-chart-line", "amber", [
+                "Total sales today by region",
+                "Revenue breakdown by channel this week",
+                "Top 5 stores by revenue today",
+                "Average order value by country",
+                "Compare GOLD vs STANDARD customer spend",
+            ]),
+            ("Kitchen Performance", "fa-fire", "teal", [
+                "Worst SLA stores today",
+                "Average cook time by station",
+                "Which region has fastest kitchen?",
+                "Stores with most remakes this week",
+                "P90 cook times for GRILL stations",
+            ]),
+            ("Order Analytics", "fa-receipt", "blue", [
+                "Order count by channel today",
+                "Cancelled orders by region",
+                "Mobile app vs POS order split",
+                "Delivery partner performance",
+                "Peak hour by store",
+            ]),
+            ("Geographic", "fa-earth-americas", "purple", [
+                "Middle East sales this week",
+                "European store performance",
+                "Africa region kitchen metrics",
+                "Australia orders by city",
+                "US region revenue comparison",
+            ]),
+        ] %}
+
+        {% for group, icon, color, qs in suggestions %}
+        <div class="sidebar-group mb-3">
+            <div class="sidebar-group-title">
+                <i class="fa-solid {{ icon }} me-1 text-{{ color }}-gb"></i>{{ group }}
+            </div>
+            {% for q in qs %}
+            <button class="sidebar-q" onclick="askQuestion('{{ q }}')">{{ q }}</button>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <hr class="border-secondary my-3">
+
+        <button class="btn-ghost-sm w-100" onclick="clearChat()">
+            <i class="fa-solid fa-trash-can me-1"></i>Clear History
+        </button>
+    </aside>
+
+    <!-- ── Chat Main ────────────────────────────────────── -->
+    <div class="chat-main">
+
+        <!-- Messages area -->
+        <div class="messages" id="messages">
+
+            <!-- Welcome message -->
+            <div class="message-row assistant-row">
+                <div class="msg-avatar assistant-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="msg-bubble assistant-bubble">
+                    <div class="msg-header">GlobalBite AI Analyst</div>
+                    <div class="msg-content">
+                        <p>Hello! I'm your AI analyst for <strong>GlobalBite's global operations</strong>.</p>
+                        <p>I have direct read-only access to the <code>globalbite_ops</code> database covering order events, kitchen metrics, sales summaries, and more across 26,000+ restaurants worldwide.</p>
+                        <p class="mb-0">Ask me anything in plain English — I'll translate it to SQL, execute it, and present the results as a table or insight.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Input bar -->
+        <div class="input-bar">
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <input type="text" id="questionInput"
+                           class="chat-input"
+                           placeholder="Ask anything… e.g. 'Which region had the highest revenue today?'"
+                           autocomplete="off"
+                           onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); sendQuestion(); }">
+                    <div class="input-hint mono">Press Enter to send</div>
+                </div>
+                <button class="btn-send" id="sendBtn" onclick="sendQuestion()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const messagesEl = document.getElementById('messages');
+const inputEl    = document.getElementById('questionInput');
+const sendBtn    = document.getElementById('sendBtn');
+
+// Pre-fill from landing page link
+const params = new URLSearchParams(window.location.search);
+if (params.get('q')) {
+    inputEl.value = decodeURIComponent(params.get('q'));
+    setTimeout(() => sendQuestion(), 300);
+}
+
+function askQuestion(q) {
+    inputEl.value = q;
+    sendQuestion();
+}
+
+function scrollBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function sendQuestion() {
+    const q = inputEl.value.trim();
+    if (!q) return;
+
+    inputEl.value = '';
+    sendBtn.disabled = true;
+
+    // User bubble
+    appendUserMessage(q);
+
+    // Thinking bubble
+    const thinkId = appendThinking();
+
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q })
+    })
+    .then(r => r.json())
+    .then(data => {
+        removeThinking(thinkId);
+        if (data.error) {
+            appendError(data.error, data.detail);
+        } else {
+            appendAssistantResponse(data);
+        }
+    })
+    .catch(err => {
+        removeThinking(thinkId);
+        appendError('Network error: ' + err.message);
+    })
+    .finally(() => {
+        sendBtn.disabled = false;
+        inputEl.focus();
+        scrollBottom();
+    });
+}
+
+function appendUserMessage(q) {
+    const html = `
+    <div class="message-row user-row">
+        <div class="msg-bubble user-bubble">
+            <div class="msg-content">${escHtml(q)}</div>
+        </div>
+        <div class="msg-avatar user-avatar"><i class="fa-solid fa-user"></i></div>
+    </div>`;
+    messagesEl.insertAdjacentHTML('beforeend', html);
+    scrollBottom();
+}
+
+function appendThinking() {
+    const id = 'think-' + Date.now();
+    const html = `
+    <div class="message-row assistant-row" id="${id}">
+        <div class="msg-avatar assistant-avatar"><i class="fa-solid fa-robot"></i></div>
+        <div class="msg-bubble assistant-bubble thinking-bubble">
+            <div class="thinking-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <span class="mono small text-muted ms-2">Querying database…</span>
+        </div>
+    </div>`;
+    messagesEl.insertAdjacentHTML('beforeend', html);
+    scrollBottom();
+    return id;
+}
+
+function removeThinking(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+}
+
+function appendAssistantResponse(data) {
+    let contentHtml = '';
+
+    // Intent pill
+    if (data.intent) {
+        contentHtml += `<div class="intent-pill"><i class="fa-solid fa-crosshairs me-1"></i>${escHtml(data.intent)}</div>`;
+    }
+
+    // Narrative / metric
+    if (data.narrative) {
+        contentHtml += `<div class="narrative-text">${escHtml(data.narrative)}</div>`;
+    }
+
+    // Table or metric cards
+    if (data.display_mode === 'metric' && data.rows && data.rows.length > 0) {
+        contentHtml += buildMetricCards(data.rows, data.columns);
+    } else if (data.rows && data.rows.length > 0) {
+        contentHtml += buildTable(data.rows, data.columns, data.row_count);
+    } else if (!data.narrative) {
+        contentHtml += `<div class="empty-result"><i class="fa-solid fa-circle-info me-1"></i>No rows returned for this query.</div>`;
+    }
+
+    // SQL toggle
+    if (data.sql) {
+        contentHtml += `
+        <div class="sql-block mt-3">
+            <button class="sql-toggle" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                <i class="fa-solid fa-code me-1"></i>View SQL
+            </button>
+            <div class="sql-code hidden"><pre class="mono">${escHtml(data.sql)}</pre></div>
+        </div>`;
+    }
+
+    // Follow-up suggestions
+    if (data.followups && data.followups.length > 0) {
+        contentHtml += `<div class="followup-chips mt-3">`;
+        data.followups.forEach(f => {
+            contentHtml += `<button class="followup-chip" onclick="askQuestion('${escAttr(f)}')">${escHtml(f)}</button>`;
+        });
+        contentHtml += `</div>`;
+    }
+
+    const html = `
+    <div class="message-row assistant-row">
+        <div class="msg-avatar assistant-avatar"><i class="fa-solid fa-robot"></i></div>
+        <div class="msg-bubble assistant-bubble">
+            <div class="msg-header">AI Analyst <span class="mono text-muted small ms-2">${data.row_count} row${data.row_count !== 1 ? 's' : ''}</span></div>
+            <div class="msg-content">${contentHtml}</div>
+        </div>
+    </div>`;
+    messagesEl.insertAdjacentHTML('beforeend', html);
+    scrollBottom();
+}
+
+function buildTable(rows, cols, total) {
+    if (!rows || rows.length === 0) return '';
+
+    let html = `
+    <div class="result-table-wrap mt-2">
+        <div class="result-table-header">
+            <span class="mono small text-muted">
+                ${total > rows.length ? `Showing ${rows.length} of ${total} rows` : `${total} row${total !== 1 ? 's' : ''}`}
+            </span>
+        </div>
+        <div class="table-responsive">
+        <table class="result-table">
+            <thead><tr>`;
+
+    cols.forEach(c => {
+        html += `<th>${escHtml(formatColName(c))}</th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    rows.forEach((row, i) => {
+        html += `<tr class="${i % 2 === 0 ? '' : 'alt-row'}">`;
+        cols.forEach(c => {
+            const v = row[c];
+            html += `<td>${escHtml(formatCellValue(v, c))}</td>`;
+        });
+        html += `</tr>`;
+    });
+
+    html += `</tbody></table></div></div>`;
+    return html;
+}
+
+function buildMetricCards(rows, cols) {
+    let html = `<div class="metric-cards mt-2">`;
+    if (rows.length === 1) {
+        // Single row — one card per column
+        cols.forEach(c => {
+            html += `
+            <div class="metric-card-sm">
+                <div class="metric-card-label">${escHtml(formatColName(c))}</div>
+                <div class="metric-card-value">${escHtml(formatCellValue(rows[0][c], c))}</div>
+            </div>`;
+        });
+    } else {
+        // Multiple rows — table but styled as cards
+        html = buildTable(rows, cols, rows.length);
+    }
+    if (rows.length === 1) html += `</div>`;
+    return html;
+}
+
+function formatColName(c) {
+    return c.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
+function formatCellValue(v, col) {
+    if (v === null || v === undefined) return '—';
+    const colLower = col.toLowerCase();
+    if (typeof v === 'number') {
+        if (colLower.includes('pct') || colLower.includes('percent')) return v.toFixed(1) + '%';
+        if (colLower.includes('secs') || colLower.includes('seconds')) {
+            if (v > 60) return Math.round(v) + 's (' + (v / 60).toFixed(1) + 'm)';
+            return Math.round(v) + 's';
+        }
+        if (colLower.includes('amount') || colLower.includes('revenue') || colLower.includes('total')) {
+            return v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        if (Number.isInteger(v)) return v.toLocaleString();
+        return v.toFixed(2);
+    }
+    return String(v);
+}
+
+function appendError(msg, detail) {
+    const html = `
+    <div class="message-row assistant-row">
+        <div class="msg-avatar assistant-avatar error-avatar"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="msg-bubble error-bubble">
+            <div class="msg-header">Error</div>
+            <div class="msg-content">${escHtml(msg)}${detail ? `<br><span class="mono small text-muted">${escHtml(detail)}</span>` : ''}</div>
+        </div>
+    </div>`;
+    messagesEl.insertAdjacentHTML('beforeend', html);
+    scrollBottom();
+}
+
+function clearChat() {
+    fetch('/chat/clear', { method: 'POST' }).then(() => location.reload());
+}
+
+function escHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function escAttr(s) {
+    return String(s).replace(/'/g, "\\'");
+}
+</script>
+{% endblock %}

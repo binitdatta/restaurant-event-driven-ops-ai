@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GlobalBite — Sales + PII (Restricted)</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h2 class="mb-0" style="color:var(--gb-red)">
+                <i class="fa-solid fa-user-shield me-2"></i>Full Sales — PII View
+            </h2>
+            <p class="text-gb-muted mb-0 small">Contains customer PII · Management staff access only</p>
+        </div>
+        <a href="/sales/summary" class="btn-gb-ghost btn btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i>PII-Safe View
+        </a>
+    </div>
+
+    <!-- PII Warning -->
+    <div class="pii-banner mb-3">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <strong>RESTRICTED ACCESS</strong> — This view contains personally identifiable information (PII).
+        Access is logged. Do not export or share without data governance approval.
+        Customer names, emails, phone numbers, and delivery addresses are displayed here.
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <div class="filter-title"><i class="fa-solid fa-filter me-2"></i>Search (includes PII fields)</div>
+        <form method="get" action="/sales/pii">
+            <div class="row g-2">
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Store ID</label>
+                    <input type="text" class="form-control" name="storeId"
+                           th:value="${criteria.storeId}" placeholder="US-CHI-0042">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Region</label>
+                    <select class="form-select" name="region">
+                        <option value="">All Regions</option>
+                        <option th:each="r : ${regions}" th:value="${r}" th:text="${r}"
+                                th:selected="${r.name() == criteria.region}"></option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Channel</label>
+                    <select class="form-select" name="channel">
+                        <option value="">All Channels</option>
+                        <option th:each="c : ${channels}" th:value="${c}" th:text="${c}"
+                                th:selected="${c.name() == criteria.channel}"></option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Country Code</label>
+                    <input type="text" class="form-control" name="countryCode"
+                           th:value="${criteria.countryCode}" placeholder="US, GB, AE…">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">From Date</label>
+                    <input type="date" class="form-control" name="fromDate"
+                           th:value="${criteria.fromDate}">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">To Date</label>
+                    <input type="date" class="form-control" name="toDate"
+                           th:value="${criteria.toDate}">
+                </div>
+                <!-- PII fields -->
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label" style="color:var(--gb-red)">
+                        <i class="fa-solid fa-envelope me-1"></i>Customer Email
+                    </label>
+                    <input type="email" class="form-control" name="customerEmail"
+                           th:value="${criteria.customerEmail}" placeholder="search@email.com"
+                           style="border-color:rgba(239,68,68,0.3)">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label" style="color:var(--gb-red)">
+                        <i class="fa-solid fa-phone me-1"></i>Customer Phone
+                    </label>
+                    <input type="text" class="form-control" name="customerPhone"
+                           th:value="${criteria.customerPhone}" placeholder="+1 312…"
+                           style="border-color:rgba(239,68,68,0.3)">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Min Amount</label>
+                    <input type="number" class="form-control" name="minAmount" step="0.01"
+                           th:value="${criteria.minAmount}">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Max Amount</label>
+                    <input type="number" class="form-control" name="maxAmount" step="0.01"
+                           th:value="${criteria.maxAmount}">
+                </div>
+                <div class="col-12 d-flex gap-2 mt-1">
+                    <button type="submit" class="btn btn-sm" style="background:var(--gb-red);color:#fff;border:none;border-radius:4px;padding:0.45rem 1.1rem;font-family:'Rajdhani',sans-serif;font-weight:700">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i>Search
+                    </button>
+                    <a href="/sales/pii" class="btn-gb-ghost btn btn-sm">
+                        <i class="fa-solid fa-xmark me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Table -->
+    <div class="gb-card">
+        <div class="section-header">
+            <h5 class="section-title" style="color:var(--gb-red)">
+                <i class="fa-solid fa-eye me-2"></i>Order Events — Full PII
+            </h5>
+            <span class="gb-badge badge-red" th:text="${results.totalElements + ' records'}">0 records</span>
+        </div>
+        <div class="table-responsive" style="max-height:580px;overflow-y:auto">
+            <table class="gb-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Event Type</th>
+                        <th>Event Time</th>
+                        <th>Store</th>
+                        <th>Region</th>
+                        <th>Channel</th>
+                        <th style="color:var(--gb-red)"><i class="fa-solid fa-exclamation-triangle me-1"></i>Customer Name</th>
+                        <th style="color:var(--gb-red)">Email</th>
+                        <th style="color:var(--gb-red)">Phone</th>
+                        <th>Total</th>
+                        <th>Currency</th>
+                        <th>Payment</th>
+                        <th>Items</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${results.empty}">
+                        <td colspan="13" class="text-center py-4 text-gb-muted">
+                            <i class="fa-solid fa-circle-info me-2"></i>No records match the search criteria.
+                        </td>
+                    </tr>
+                    <tr th:each="e : ${results.content}">
+                        <td><span class="mono" style="font-size:0.74rem" th:text="${e.orderId}"></span></td>
+                        <td>
+                            <span class="gb-badge"
+                                th:classappend="${e.eventType?.name()?.contains('DELIVERED') ? 'badge-green' : e.eventType?.name()?.contains('PLACED') ? 'badge-blue' : 'badge-muted'}"
+                                th:text="${e.eventType}"></span>
+                        </td>
+                        <td class="mono text-gb-muted" style="font-size:0.74rem" th:text="${e.eventTime}"></td>
+                        <td>
+                            <div th:text="${e.storeName ?: e.storeId}" style="font-size:0.82rem"></div>
+                            <div class="mono text-gb-dim" style="font-size:0.7rem" th:text="${e.storeId}"></div>
+                        </td>
+                        <td><span class="gb-badge badge-muted" th:text="${e.region}"></span></td>
+                        <td>
+                            <span class="gb-badge"
+                                th:classappend="${e.channel?.name()?.startsWith('PARTNER') ? 'badge-cyan' : 'badge-blue'}"
+                                th:text="${e.channel}"></span>
+                        </td>
+                        <!-- PII fields highlighted in red -->
+                        <td style="color:var(--gb-red)">
+                            <span th:text="${e.customerName ?: '—'}"></span>
+                        </td>
+                        <td style="color:var(--gb-red)">
+                            <span class="mono" style="font-size:0.76rem" th:text="${e.customerEmail ?: '—'}"></span>
+                        </td>
+                        <td style="color:var(--gb-red)">
+                            <span class="mono" style="font-size:0.76rem" th:text="${e.customerPhone ?: '—'}"></span>
+                        </td>
+                        <td>
+                            <strong th:text="${e.totalAmount != null ? '$' + #numbers.formatDecimal(e.totalAmount, 1, 2) : '—'}"></strong>
+                        </td>
+                        <td class="mono text-gb-dim" th:text="${e.currencyCode}"></td>
+                        <td th:text="${e.paymentMethod}"></td>
+                        <td class="text-center" th:text="${e.itemCount}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: pagination}"></div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

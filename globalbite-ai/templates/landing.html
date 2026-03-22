@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}GlobalBite AI Intelligence — Overview{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ───────────────────────────────────────────────── -->
+<section class="hero-section">
+    <div class="hero-grid-overlay"></div>
+    <div class="container-fluid px-4 px-lg-5 py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-eyebrow mb-3">
+                    <span class="badge-chip">Python 3.12</span>
+                    <span class="badge-chip">Flask</span>
+                    <span class="badge-chip">Anthropic Claude</span>
+                    <span class="badge-chip">SQLAlchemy</span>
+                    <span class="badge-chip chip-live">● LIVE</span>
+                </div>
+                <h1 class="hero-title">
+                    GlobalBite<br>
+                    <span class="hero-accent">AI Intelligence</span>
+                </h1>
+                <p class="hero-desc">
+                    Natural language analytics for <strong>26,000+ restaurants</strong> worldwide.
+                    Ask anything in plain English — order trends, kitchen SLA, regional revenue,
+                    channel performance — and get instant insights powered by Claude.
+                </p>
+                <div class="d-flex gap-3 mt-4 flex-wrap">
+                    <a href="/chat" class="btn-primary-gb">
+                        <i class="fa-solid fa-robot me-2"></i>Open AI Analyst
+                    </a>
+                    <a href="#architecture" class="btn-ghost-gb">
+                        <i class="fa-solid fa-diagram-project me-2"></i>Architecture
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <!-- Animated stat cards -->
+                <div class="stat-grid">
+                    <div class="stat-card stat-card-amber animate-in" style="--delay:0.1s">
+                        <div class="stat-icon"><i class="fa-solid fa-store"></i></div>
+                        <div class="stat-value">26,000+</div>
+                        <div class="stat-label">Global Restaurants</div>
+                    </div>
+                    <div class="stat-card stat-card-blue animate-in" style="--delay:0.2s">
+                        <div class="stat-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">Event Types</div>
+                    </div>
+                    <div class="stat-card stat-card-teal animate-in" style="--delay:0.3s">
+                        <div class="stat-icon"><i class="fa-solid fa-earth-americas"></i></div>
+                        <div class="stat-value">18</div>
+                        <div class="stat-label">World Regions</div>
+                    </div>
+                    <div class="stat-card stat-card-purple animate-in" style="--delay:0.4s">
+                        <div class="stat-icon"><i class="fa-solid fa-robot"></i></div>
+                        <div class="stat-value">Claude</div>
+                        <div class="stat-label">AI Engine</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── How it works ────────────────────────────────────────── -->
+<section class="container-fluid px-4 px-lg-5 py-5">
+    <div class="section-label mb-2">How It Works</div>
+    <h2 class="section-title mb-5">Natural Language → Instant Insights</h2>
+
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="flow-step">
+                <div class="step-num">01</div>
+                <div class="step-icon amber"><i class="fa-solid fa-keyboard"></i></div>
+                <h5>Ask in English</h5>
+                <p class="text-muted small">Type any question about orders, revenue, kitchen performance, or regional trends.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="flow-step">
+                <div class="step-num">02</div>
+                <div class="step-icon blue"><i class="fa-solid fa-brain"></i></div>
+                <h5>Claude Parses Intent</h5>
+                <p class="text-muted small">Anthropic Claude translates the question into a precise SQL query with context from our schema.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="flow-step">
+                <div class="step-num">03</div>
+                <div class="step-icon teal"><i class="fa-solid fa-database"></i></div>
+                <h5>SQLAlchemy Executes</h5>
+                <p class="text-muted small">Read-only query runs directly against MySQL — same database as the Spring Boot ops platform.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="flow-step">
+                <div class="step-num">04</div>
+                <div class="step-icon purple"><i class="fa-solid fa-table"></i></div>
+                <h5>Insight Rendered</h5>
+                <p class="text-muted small">Results displayed as a data table, metric card, or narrative — whichever Claude determines fits best.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Architecture Diagram ────────────────────────────────── -->
+<section id="architecture" class="container-fluid px-4 px-lg-5 py-5">
+    <div class="section-label mb-2">System Design</div>
+    <h2 class="section-title mb-2">Architecture</h2>
+    <p class="text-muted mb-5">Two applications, one database, zero duplication.</p>
+
+    <div class="arch-diagram-card">
+        <div class="arch-diagram-placeholder">
+            <div class="arch-layers">
+                <!-- Layer 1: Input -->
+                <div class="arch-layer">
+                    <div class="arch-layer-label">Order Channels</div>
+                    <div class="arch-nodes">
+                        <div class="arch-node node-blue">POS</div>
+                        <div class="arch-node node-blue">Kiosk</div>
+                        <div class="arch-node node-purple">Mobile</div>
+                        <div class="arch-node node-purple">Online</div>
+                        <div class="arch-node node-teal">DoorDash</div>
+                        <div class="arch-node node-teal">Talabat</div>
+                    </div>
+                </div>
+                <div class="arch-arrow-row">
+                    <div class="arch-arrow-line"></div>
+                </div>
+                <!-- Layer 2: Spring Boot -->
+                <div class="arch-layer">
+                    <div class="arch-layer-label">Event Backbone</div>
+                    <div class="arch-nodes">
+                        <div class="arch-node node-amber wide-node">
+                            <i class="fa-brands fa-java me-1"></i>Spring Boot 3.5 REST API
+                        </div>
+                        <div class="arch-arrow-h">→</div>
+                        <div class="arch-node node-orange wide-node">
+                            <i class="fa-solid fa-envelope me-1"></i>RabbitMQ Topic Exchanges
+                        </div>
+                        <div class="arch-arrow-h">→</div>
+                        <div class="arch-node node-amber wide-node">
+                            <i class="fa-solid fa-gears me-1"></i>Event Consumers + Pipeline
+                        </div>
+                    </div>
+                </div>
+                <div class="arch-arrow-row">
+                    <div class="arch-arrow-line"></div>
+                </div>
+                <!-- Layer 3: MySQL -->
+                <div class="arch-layer">
+                    <div class="arch-layer-label">Data Layer — MySQL 8</div>
+                    <div class="arch-nodes">
+                        <div class="arch-node node-red">gb_order_events<br><small>PII · Raw</small></div>
+                        <div class="arch-node node-green">gb_sales_summary<br><small>PII-stripped</small></div>
+                        <div class="arch-node node-teal">gb_kitchen_events<br><small>Station timings</small></div>
+                        <div class="arch-node node-purple">gb_kitchen_metrics<br><small>Aggregated SLA</small></div>
+                    </div>
+                </div>
+                <div class="arch-arrow-row">
+                    <div class="arch-arrow-line"></div>
+                </div>
+                <!-- Layer 4: This App -->
+                <div class="arch-layer">
+                    <div class="arch-layer-label">AI Analytics Layer</div>
+                    <div class="arch-nodes">
+                        <div class="arch-node node-amber wide-node">
+                            <i class="fab fa-python me-1"></i>Flask 3.1 + SQLAlchemy (READ-ONLY)
+                        </div>
+                        <div class="arch-arrow-h">↔</div>
+                        <div class="arch-node node-purple wide-node">
+                            <i class="fa-solid fa-robot me-1"></i>Anthropic Claude (NL → SQL)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="arch-note">
+                <i class="fa-solid fa-info-circle me-1"></i>
+                Flask connects read-only to the same MySQL instance as Spring Boot. All writes go through Spring Boot → RabbitMQ.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Component Map ───────────────────────────────────────── -->
+<section class="container-fluid px-4 px-lg-5 py-5">
+    <div class="section-label mb-2">Data Collection</div>
+    <h2 class="section-title mb-5">Order & Kitchen Event Pipeline</h2>
+
+    <div class="row g-4">
+        <!-- Order Events -->
+        <div class="col-lg-6">
+            <div class="component-card">
+                <div class="component-header amber">
+                    <i class="fa-solid fa-receipt me-2"></i>Order Event Collection
+                </div>
+                <div class="component-body">
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-blue">ORDER_PLACED</span>
+                        <span class="event-desc">POS / Kiosk / App captures full order with customer PII, items, channel</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-teal">PAYMENT_ACCEPTED</span>
+                        <span class="event-desc">Payment gateway confirms method, reference, amount</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-amber">ORDER_SENT_TO_KITCHEN</span>
+                        <span class="event-desc">POS sends KDS ticket — starts kitchen clock</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-green">ORDER_DELIVERED</span>
+                        <span class="event-desc">Triggers PII strip → gb_sales_summary created</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-red">ORDER_CANCELLED</span>
+                        <span class="event-desc">Cancellations, refunds tracked for loss analysis</span>
+                    </div>
+                    <div class="component-note mt-3">
+                        <i class="fa-solid fa-shield-halved me-1"></i>
+                        Customer PII stored in <code>gb_order_events</code>. Anonymised SHA-256 hash retained in <code>gb_sales_summary</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kitchen Events -->
+        <div class="col-lg-6">
+            <div class="component-card">
+                <div class="component-header teal">
+                    <i class="fa-solid fa-fire me-2"></i>Kitchen Metric Collection
+                </div>
+                <div class="component-body">
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-orange">KDS Ticket Printed</span>
+                        <span class="event-desc">Kitchen Display System sends <code>ticketPrintedAt</code> timestamp</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-amber">ITEM_BEING_PREPARED</span>
+                        <span class="event-desc">Staff acknowledge — <code>wait_time_secs</code> calculated</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-teal">ITEM_COOKED</span>
+                        <span class="event-desc"><code>cook_time_secs</code> + <code>total_prep_secs</code> derived, metrics aggregated async</span>
+                    </div>
+                    <div class="event-flow-item">
+                        <span class="event-badge badge-purple">Nightly Aggregation</span>
+                        <span class="event-desc"><code>KitchenMetricsAggregatorService</code> computes avg/P90/P95/SLA% per store+station+day</span>
+                    </div>
+                    <div class="component-note mt-3">
+                        <i class="fa-solid fa-stopwatch me-1"></i>
+                        SLA target: ≤ 300 seconds (5 min) total prep. Stations: GRILL · FRYER · ASSEMBLY · DRINKS · PACKAGING
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Sample Questions ─────────────────────────────────────── -->
+<section class="container-fluid px-4 px-lg-5 py-5 mb-4">
+    <div class="section-label mb-2">Get Started</div>
+    <h2 class="section-title mb-5">Sample Questions You Can Ask</h2>
+    <div class="row g-3">
+        {% set examples = [
+            ("fa-chart-line", "amber", "What were total sales in the US today?"),
+            ("fa-earth-europe", "blue",  "Compare revenue across Europe this week"),
+            ("fa-stopwatch",    "teal",  "Which stores have the worst kitchen SLA this month?"),
+            ("fa-motorcycle",   "purple","Break down orders by delivery partner"),
+            ("fa-fire",         "amber", "Average cook time at the GRILL station by region"),
+            ("fa-star",         "green", "Top 10 stores by order count this week"),
+            ("fa-credit-card",  "blue",  "Payment method breakdown for Middle East orders"),
+            ("fa-chart-bar",    "teal",  "Kitchen metrics for Dubai stores last 7 days"),
+        ] %}
+        {% for icon, color, q in examples %}
+        <div class="col-md-6 col-lg-3">
+            <a href="/chat?q={{ q|urlencode }}" class="example-card example-{{ color }}">
+                <i class="fa-solid {{ icon }} me-2"></i>
+                <span>{{ q }}</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

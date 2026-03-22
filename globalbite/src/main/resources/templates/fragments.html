@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════════ -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg gb-navbar sticky-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/home">
+            <div class="brand-icon">
+                <i class="fa-solid fa-fire-burner"></i>
+            </div>
+            <div>
+                <span class="brand-name">GlobalBite</span>
+                <span class="brand-tagline d-block">OPS PLATFORM</span>
+            </div>
+        </a>
+        <button class="navbar-toggler border-secondary" type="button"
+                data-bs-toggle="collapse" data-bs-target="#gbNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="gbNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link nav-pill" th:classappend="${activePage == 'home'} ? 'active'" href="/home">
+                        <i class="fa-solid fa-gauge-high me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link nav-pill dropdown-toggle"
+                       th:classappend="${activePage == 'salesSummary' or activePage == 'salesPii'} ? 'active'"
+                       href="#" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-chart-line me-1"></i>Sales
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark gb-dropdown">
+                        <li>
+                            <a class="dropdown-item" href="/sales/summary">
+                                <i class="fa-solid fa-table-cells me-2 text-amber"></i>
+                                Sales Summary <span class="badge bg-success ms-1 small">PII-safe</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/sales/pii">
+                                <i class="fa-solid fa-user-shield me-2 text-danger"></i>
+                                Full Sales w/ PII <span class="badge bg-danger ms-1 small">Restricted</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link nav-pill dropdown-toggle"
+                       th:classappend="${activePage == 'kitchenMetrics' or activePage == 'kitchenEvents'} ? 'active'"
+                       href="#" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-utensils me-1"></i>Kitchen
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark gb-dropdown">
+                        <li>
+                            <a class="dropdown-item" href="/kitchen/metrics">
+                                <i class="fa-solid fa-stopwatch me-2 text-amber"></i>Kitchen Metrics
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/kitchen/events">
+                                <i class="fa-solid fa-list-check me-2 text-amber"></i>Raw Kitchen Events
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link nav-pill dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-plug me-1"></i>APIs
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark gb-dropdown">
+                        <li><a class="dropdown-item" href="/api/events/orders"><i class="fa-solid fa-receipt me-2 text-amber"></i>Order Events API</a></li>
+                        <li><a class="dropdown-item" href="/api/events/kitchen"><i class="fa-solid fa-fire me-2 text-amber"></i>Kitchen Events API</a></li>
+                        <li><a class="dropdown-item" href="/api/sales/summary"><i class="fa-solid fa-coins me-2 text-amber"></i>Sales Summary API</a></li>
+                        <li><a class="dropdown-item" href="/api/kitchen/metrics"><i class="fa-solid fa-chart-bar me-2 text-amber"></i>Kitchen Metrics API</a></li>
+                        <li><hr class="dropdown-divider border-secondary"></li>
+                        <li><a class="dropdown-item" href="/api/dashboard/metrics"><i class="fa-solid fa-server me-2 text-amber"></i>Dashboard Metrics API</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <div class="live-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="small text-secondary">LIVE</span>
+                </div>
+                <div class="region-badge">
+                    <i class="fa-solid fa-earth-americas me-1"></i>
+                    <span class="small">26,000+ Stores</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGINATION
+════════════════════════════════════════════════════════════ -->
+<div th:fragment="pagination" class="d-flex align-items-center justify-content-between px-3 py-2 border-top border-secondary">
+    <span class="small text-secondary">
+        Showing page <strong th:text="${currentPage + 1}">1</strong> of
+        <strong th:text="${totalPages}">1</strong>
+        &nbsp;·&nbsp;
+        <strong th:text="${totalElements}">0</strong> total records
+    </span>
+    <nav>
+        <ul class="pagination pagination-sm mb-0 gap-1">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link gb-page-link" th:href="@{${#httpServletRequest.requestURI}(page=${currentPage - 1}, size=${pageSize})}">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </a>
+            </li>
+            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                class="page-item" th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link gb-page-link"
+                   th:href="@{${#httpServletRequest.requestURI}(page=${i}, size=${pageSize})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link gb-page-link" th:href="@{${#httpServletRequest.requestURI}(page=${currentPage + 1}, size=${pageSize})}">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</body>
+</html>

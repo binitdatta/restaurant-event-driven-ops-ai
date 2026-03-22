@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GlobalBite — Raw Kitchen Events</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h2 class="mb-0" style="color:var(--gb-amber)">
+                <i class="fa-solid fa-list-check me-2"></i>Raw Kitchen Events
+            </h2>
+            <p class="text-gb-muted mb-0 small">
+                Station-level event log · ticket print → prep → cook → ready
+            </p>
+        </div>
+        <a href="/kitchen/metrics" class="btn-gb-outline btn btn-sm">
+            <i class="fa-solid fa-chart-bar me-1"></i>View Metrics
+        </a>
+    </div>
+
+    <div class="gb-card">
+        <div class="section-header">
+            <h5 class="section-title"><i class="fa-solid fa-fire me-2"></i>Kitchen Event Log</h5>
+            <span class="gb-badge badge-muted" th:text="${results.totalElements + ' events'}">0 events</span>
+        </div>
+        <div class="table-responsive" style="max-height:640px;overflow-y:auto">
+            <table class="gb-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Ticket ID</th>
+                        <th>Store ID</th>
+                        <th>Region</th>
+                        <th>Event Type</th>
+                        <th>Station</th>
+                        <th>Staff ID</th>
+                        <th>Item SKU</th>
+                        <th>Item Name</th>
+                        <th>Qty</th>
+                        <th>Ticket Printed</th>
+                        <th>Prep Started</th>
+                        <th>Cook Started</th>
+                        <th>Ready At</th>
+                        <th>Wait (s)</th>
+                        <th>Cook (s)</th>
+                        <th>Total Prep (s)</th>
+                        <th>Processed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${results.empty}">
+                        <td colspan="18" class="text-center py-4 text-gb-muted">
+                            <i class="fa-solid fa-circle-info me-2"></i>
+                            No kitchen events yet. POST to <code>/api/events/order-sent-kitchen</code> to begin.
+                        </td>
+                    </tr>
+                    <tr th:each="ke : ${results.content}">
+                        <td><span class="mono" style="font-size:0.72rem" th:text="${ke.orderId}"></span></td>
+                        <td><span class="mono text-gb-dim" style="font-size:0.72rem" th:text="${ke.kitchenTicketId}"></span></td>
+                        <td class="mono" style="font-size:0.78rem" th:text="${ke.storeId}"></td>
+                        <td><span class="gb-badge badge-muted" th:text="${ke.region}"></span></td>
+                        <td>
+                            <span class="gb-badge"
+                                th:classappend="${ke.eventType?.name()?.contains('COOKED') ? 'badge-green' :
+                                                 ke.eventType?.name()?.contains('PREPARED') ? 'badge-amber' :
+                                                 ke.eventType?.name()?.contains('KITCHEN') ? 'badge-blue' : 'badge-muted'}"
+                                th:text="${ke.eventType}"></span>
+                        </td>
+                        <td>
+                            <span class="gb-badge"
+                                th:classappend="${ke.station == 'GRILL' ? 'badge-red' :
+                                                 ke.station == 'FRYER' ? 'badge-amber' :
+                                                 ke.station == 'ASSEMBLY' ? 'badge-blue' :
+                                                 ke.station == 'DRINKS' ? 'badge-cyan' : 'badge-purple'}"
+                                th:text="${ke.station ?: '—'}"></span>
+                        </td>
+                        <td class="mono text-gb-muted" style="font-size:0.76rem" th:text="${ke.staffId ?: '—'}"></td>
+                        <td class="mono text-amber" style="font-size:0.76rem" th:text="${ke.itemSku ?: '—'}"></td>
+                        <td style="font-size:0.82rem" th:text="${ke.itemName ?: '—'}"></td>
+                        <td class="text-center" th:text="${ke.quantity ?: '—'}"></td>
+                        <td class="mono text-gb-dim" style="font-size:0.72rem"
+                            th:text="${ke.ticketPrintedAt != null ? #temporals.format(ke.ticketPrintedAt, 'HH:mm:ss') : '—'}"></td>
+                        <td class="mono text-gb-dim" style="font-size:0.72rem"
+                            th:text="${ke.prepStartedAt != null ? #temporals.format(ke.prepStartedAt, 'HH:mm:ss') : '—'}"></td>
+                        <td class="mono text-gb-dim" style="font-size:0.72rem"
+                            th:text="${ke.cookStartedAt != null ? #temporals.format(ke.cookStartedAt, 'HH:mm:ss') : '—'}"></td>
+                        <td class="mono text-gb-dim" style="font-size:0.72rem"
+                            th:text="${ke.readyAt != null ? #temporals.format(ke.readyAt, 'HH:mm:ss') : '—'}"></td>
+                        <td class="mono text-center"
+                            th:text="${ke.waitTimeSecs != null ? ke.waitTimeSecs : '—'}"></td>
+                        <td class="mono text-center"
+                            th:text="${ke.cookTimeSecs != null ? ke.cookTimeSecs : '—'}"
+                            th:style="${ke.cookTimeSecs != null and ke.cookTimeSecs > 180 ? 'color:var(--gb-red)' : ''}"></td>
+                        <td class="mono text-center"
+                            th:text="${ke.totalPrepSecs != null ? ke.totalPrepSecs : '—'}"></td>
+                        <td class="text-center">
+                            <i th:if="${ke.processed}" class="fa-solid fa-check" style="color:var(--gb-green)"></i>
+                            <i th:unless="${ke.processed}" class="fa-solid fa-clock" style="color:var(--gb-amber)"></i>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: pagination}"></div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

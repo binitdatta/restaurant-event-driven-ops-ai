@@ -1,0 +1,15 @@
+package com.globalbite.model.event;
+
+public enum EventType {
+    ORDER_PLACED,
+    PAYMENT_ACCEPTED,
+    PAYMENT_DECLINED,
+    ORDER_SENT_TO_KITCHEN,
+    ITEM_BEING_PREPARED,
+    ITEM_COOKED,
+    ORDER_READY_FOR_PICKUP,
+    ORDER_DELIVERED,
+    ORDER_CANCELLED,
+    PARTIAL_REFUND,
+    FULL_REFUND
+}

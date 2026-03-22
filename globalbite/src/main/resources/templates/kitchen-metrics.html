@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GlobalBite — Kitchen Metrics</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h2 class="mb-0" style="color:var(--gb-amber)">
+                <i class="fa-solid fa-stopwatch me-2"></i>Kitchen Performance Metrics
+            </h2>
+            <p class="text-gb-muted mb-0 small">
+                Per-store · per-station · per-day aggregations · no PII
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="gb-badge badge-green"><i class="fa-solid fa-shield-halved me-1"></i>No PII</span>
+            <a href="/kitchen/events" class="btn-gb-ghost btn btn-sm">
+                <i class="fa-solid fa-list-check me-1"></i>Raw Events
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <div class="filter-title"><i class="fa-solid fa-filter me-2"></i>Filter Metrics</div>
+        <form method="get" action="/kitchen/metrics">
+            <div class="row g-2">
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Store ID</label>
+                    <input type="text" class="form-control" name="storeId"
+                           th:value="${criteria.storeId}" placeholder="US-NYC-0015">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Region</label>
+                    <select class="form-select" name="region">
+                        <option value="">All Regions</option>
+                        <option th:each="r : ${regions}" th:value="${r}" th:text="${r}"
+                                th:selected="${r.name() == criteria.region}"></option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Station</label>
+                    <select class="form-select" name="station">
+                        <option value="">All Stations</option>
+                        <option th:each="s : ${stations}" th:value="${s}" th:text="${s}"
+                                th:selected="${s == criteria.station}"></option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">From Date</label>
+                    <input type="date" class="form-control" name="fromDate"
+                           th:value="${criteria.fromDate}">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">To Date</label>
+                    <input type="date" class="form-control" name="toDate"
+                           th:value="${criteria.toDate}">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Min SLA %</label>
+                    <input type="number" class="form-control" name="minSlaPct" step="1"
+                           th:value="${criteria.minSlaPct}" placeholder="e.g. 80">
+                </div>
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="form-label">Max Avg Cook (s)</label>
+                    <input type="number" class="form-control" name="maxAvgCookSecs" step="1"
+                           th:value="${criteria.maxAvgCookSecs}" placeholder="e.g. 180">
+                </div>
+                <div class="col-12 d-flex gap-2 mt-1">
+                    <button type="submit" class="btn-gb-primary btn btn-sm">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i>Search
+                    </button>
+                    <a href="/kitchen/metrics" class="btn-gb-ghost btn btn-sm">
+                        <i class="fa-solid fa-xmark me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Metrics Table -->
+    <div class="gb-card">
+        <div class="section-header">
+            <h5 class="section-title"><i class="fa-solid fa-fire me-2"></i>Kitchen Performance Grid</h5>
+            <span class="gb-badge badge-muted" th:text="${results.totalElements + ' records'}">0 records</span>
+        </div>
+        <div class="table-responsive" style="max-height:600px;overflow-y:auto">
+            <table class="gb-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Store</th>
+                        <th>Region</th>
+                        <th>Station</th>
+                        <th>Orders</th>
+                        <th>Items</th>
+                        <th>Avg Wait (s)</th>
+                        <th>Avg Prep (s)</th>
+                        <th>Avg Cook (s)</th>
+                        <th>P90 Cook (s)</th>
+                        <th>Avg Fulfilment</th>
+                        <th>SLA %</th>
+                        <th>Peak Hour</th>
+                        <th>Remakes</th>
+                        <th>Cancelled</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${results.empty}">
+                        <td colspan="15" class="text-center py-4 text-gb-muted">
+                            <i class="fa-solid fa-circle-info me-2"></i>
+                            No kitchen metrics found. Trigger aggregation via ITEM_COOKED events.
+                        </td>
+                    </tr>
+                    <tr th:each="km : ${results.content}">
+                        <td class="mono" style="font-size:0.78rem" th:text="${km.metricDate}"></td>
+                        <td>
+                            <div th:text="${km.storeName ?: km.storeId}" style="font-size:0.82rem"></div>
+                            <div class="mono text-gb-dim" style="font-size:0.7rem" th:text="${km.storeId}"></div>
+                        </td>
+                        <td><span class="gb-badge badge-muted" th:text="${km.region}"></span></td>
+                        <td>
+                            <span class="gb-badge"
+                                th:classappend="${km.station == 'GRILL' ? 'badge-red' :
+                                                 km.station == 'FRYER' ? 'badge-amber' :
+                                                 km.station == 'ASSEMBLY' ? 'badge-blue' :
+                                                 km.station == 'DRINKS' ? 'badge-cyan' : 'badge-purple'}"
+                                th:text="${km.station}"></span>
+                        </td>
+                        <td class="text-center" th:text="${km.totalOrders}"></td>
+                        <td class="text-center" th:text="${km.totalItems}"></td>
+                        <td class="mono text-center"
+                            th:text="${km.avgWaitTimeSecs != null ? #numbers.formatDecimal(km.avgWaitTimeSecs, 1, 1) : '—'}"></td>
+                        <td class="mono text-center"
+                            th:text="${km.avgPrepTimeSecs != null ? #numbers.formatDecimal(km.avgPrepTimeSecs, 1, 1) : '—'}"></td>
+                        <td class="mono text-center">
+                            <span th:text="${km.avgCookTimeSecs != null ? #numbers.formatDecimal(km.avgCookTimeSecs, 1, 1) : '—'}"
+                                  th:style="${km.avgCookTimeSecs != null and km.avgCookTimeSecs > 180 ? 'color:var(--gb-red)' : ''}"></span>
+                        </td>
+                        <td class="mono text-center"
+                            th:text="${km.p90CookTimeSecs != null ? #numbers.formatDecimal(km.p90CookTimeSecs, 1, 1) : '—'}"></td>
+                        <td class="mono text-center"
+                            th:text="${km.avgTotalFulfilmentSecs != null ? #numbers.formatDecimal(km.avgTotalFulfilmentSecs, 1, 0) + 's' : '—'}"></td>
+                        <td>
+                            <!-- SLA bar + value -->
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="mono" style="font-size:0.78rem; min-width:36px"
+                                      th:text="${km.slaPct != null ? #numbers.formatDecimal(km.slaPct, 1, 1) + '%' : '—'}"
+                                      th:style="${km.slaPct != null and km.slaPct < 80 ? 'color:var(--gb-red)' : km.slaPct != null and km.slaPct < 90 ? 'color:var(--gb-amber)' : 'color:var(--gb-green)'}"></span>
+                                <div class="sla-bar" th:if="${km.slaPct != null}">
+                                    <div class="sla-fill"
+                                         th:classappend="${km.slaPct >= 90 ? 'sla-good' : km.slaPct >= 80 ? 'sla-warn' : 'sla-bad'}"
+                                         th:style="'width:' + ${km.slaPct} + '%'"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${km.peakHour != null}" class="mono"
+                                  th:text="${km.peakHour + ':00 (' + km.peakHourOrders + ')'}"></span>
+                            <span th:unless="${km.peakHour != null}" class="text-gb-dim">—</span>
+                        </td>
+                        <td class="text-center"
+                            th:text="${km.remakesCount ?: 0}"
+                            th:style="${km.remakesCount != null and km.remakesCount > 5 ? 'color:var(--gb-red)' : ''}"></td>
+                        <td class="text-center" th:text="${km.cancelledCount ?: 0}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: pagination}"></div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

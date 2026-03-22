@@ -1,0 +1,183 @@
+# ================================================================
+#  .gitignore — Python / Flask / SQLAlchemy / PyCharm
+#  Covers: venvs, secrets, caches, IDEs, OS junk, build artifacts
+# ================================================================
+
+
+# ── Secrets & Environment ────────────────────────────────────
+.env
+.env.*
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+secrets.json
+secrets.yaml
+secrets.yml
+config/secrets.*
+
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+MANIFEST
+
+
+# ── Virtual Environments ─────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.python-version
+
+
+# ── pip / pipenv / poetry ────────────────────────────────────
+pip-log.txt
+pip-delete-this-directory.txt
+Pipfile.lock
+poetry.lock
+.pip/
+
+
+# ── Flask / Gunicorn ─────────────────────────────────────────
+instance/
+flask_session/
+.webassets-cache
+gunicorn.pid
+*.pid
+
+
+# ── SQLAlchemy / Database ────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+
+# ── Testing ──────────────────────────────────────────────────
+.pytest_cache/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+coverage/
+htmlcov/
+nosetests.xml
+test-results/
+*.test.log
+
+
+# ── Type Checkers & Linters ──────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.ruff_cache/
+.pytype/
+
+
+# ── Jupyter Notebooks ────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+
+# ── Logs ─────────────────────────────────────────────────────
+*.log
+logs/
+log/
+access.log
+error.log
+gunicorn.log
+
+
+# ── PyCharm / JetBrains ──────────────────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+
+# ── VS Code ──────────────────────────────────────────────────
+.vscode/
+*.code-workspace
+.history/
+
+
+# ── macOS ────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+Icon?
+
+
+# ── Windows ──────────────────────────────────────────────────
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+
+# ── Linux ────────────────────────────────────────────────────
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+
+# ── Static / Build Outputs ───────────────────────────────────
+static/dist/
+static/build/
+node_modules/
+.parcel-cache/
+.next/
+.nuxt/
+
+
+# ── Docker ───────────────────────────────────────────────────
+.docker/
+docker-compose.override.yml
+
+
+# ── Miscellaneous ────────────────────────────────────────────
+*.bak
+*.swp
+*.swo
+*.tmp
+*.temp
+.cache/
+.sass-cache/

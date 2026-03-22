@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GlobalBite Ops — Dashboard</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<div th:replace="~{fragments :: navbar}"></div>
+
+<!-- ── Image Showcase ────────────────────────────────────────── -->
+<section class="container-fluid px-4 py-3">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card bg-dark-subtle border-secondary shadow-lg h-100">
+                <div class="card-header text-darkblue fw-semibold">
+                    <i class="fa-solid fa-diagram-project me-2 text-warning"></i>Python Flask AI LLM Enabled ChatBot at http://localhost:5001/chat
+                </div>
+                <div class="card-body text-center p-3">
+                    <img src="/images/globalbite_01.png"
+                         class="img-fluid rounded-3 shadow"
+                         alt="GlobalBite system sequence diagram"
+                         style="max-height: 420px; object-fit: contain; width: 100%;">
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card bg-dark-subtle border-secondary shadow-lg h-100">
+                <div class="card-header text-darkblue fw-semibold">
+                    <i class="fa-solid fa-network-wired me-2 text-warning"></i>Global Order / Kitchen Metrics Collection for AI/ML
+                </div>
+                <div class="card-body text-center p-3">
+                    <img src="/images/globalbite_02.png"
+                         class="img-fluid rounded-3 shadow"
+                         alt="GlobalBite AI campaign architecture diagram"
+                         style="max-height: 420px; object-fit: contain; width: 100%;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Hero ──────────────────────────────────────────────────── -->
+<header class="hero-section py-4 px-0">
+    <div class="container-fluid px-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="gb-badge badge-muted">Spring Boot 3.5 · RabbitMQ · MySQL 8 · JPA</span>
+                    <span class="gb-badge badge-green"><i class="fa-solid fa-circle me-1" style="font-size:0.5rem"></i>LIVE</span>
+                </div>
+                <h1 class="fw-bold mb-2" style="font-size:2.4rem; color:var(--gb-text)">
+                    GlobalBite <span style="color:var(--gb-amber)">Ops Platform</span>
+                </h1>
+                <p class="text-gb-muted mb-4">
+                    Real-time event streaming and operational intelligence for <strong style="color:var(--gb-text)">26,000+ restaurants</strong>
+                    across US, Europe, Australia, Middle East and Africa.
+                    POS · Kiosk · Mobile · Online · Delivery partners.
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/sales/summary" class="btn-gb-primary btn">
+                        <i class="fa-solid fa-chart-line me-2"></i>Sales Dashboard
+                    </a>
+                    <a href="/kitchen/metrics" class="btn-gb-outline btn">
+                        <i class="fa-solid fa-fire me-2"></i>Kitchen Metrics
+                    </a>
+                    <a href="/api/dashboard/metrics" class="btn-gb-ghost btn">
+                        <i class="fa-solid fa-plug me-2"></i>API
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <!-- Event flow diagram -->
+                <div class="glass-card">
+                    <p class="filter-title mb-3"><i class="fa-solid fa-bolt me-2 text-amber"></i>Order Lifecycle · Event Flow</p>
+                    <div class="d-flex flex-wrap align-items-center gap-1 justify-content-center">
+                        <div class="flow-node"><i class="fa-solid fa-cash-register me-1 text-amber"></i>POS / Kiosk</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-node"><i class="fa-solid fa-paper-plane me-1 text-amber"></i>ORDER_PLACED</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-node"><i class="fa-brands fa-rabbitmq me-1" style="color:#f60"></i>RabbitMQ</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-node"><i class="fa-solid fa-database me-1 text-amber"></i>Event Store</div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-1 justify-content-center mt-2">
+                        <div class="flow-node"><i class="fa-solid fa-utensils me-1 text-amber"></i>KDS Kitchen</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-node"><i class="fa-solid fa-fire-flame-curved me-1 text-amber"></i>ITEM_COOKED</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-node"><i class="fa-solid fa-shield-halved me-1 text-amber"></i>PII Strip</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-node"><i class="fa-solid fa-table me-1 text-amber"></i>Summary</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ── KPI Cards ──────────────────────────────────────────────── -->
+<section class="container-fluid px-4 py-4">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <i class="fa-solid fa-bag-shopping metric-icon"></i>
+                <div class="metric-label">Orders Today</div>
+                <div class="metric-value" th:text="${metrics.totalOrdersToday}">0</div>
+                <div class="metric-sub">Across all channels</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <i class="fa-solid fa-store metric-icon"></i>
+                <div class="metric-label">Active Stores</div>
+                <div class="metric-value" th:text="${metrics.activeStores}">0</div>
+                <div class="metric-sub">of 26,000+ global</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <i class="fa-solid fa-bolt metric-icon"></i>
+                <div class="metric-label">Events Today</div>
+                <div class="metric-value" th:text="${metrics.eventsProcessedToday}">0</div>
+                <div class="metric-sub">Order + Kitchen</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <i class="fa-solid fa-circle-check metric-icon"></i>
+                <div class="metric-label">Kitchen SLA %</div>
+                <div class="metric-value" th:text="${metrics.globalSlaPct != null ? metrics.globalSlaPct + '%' : '--'}">--%</div>
+                <div class="metric-sub">≤5 min target</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Architecture + Capability ──────────────────────────── -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="gb-card mb-4">
+                <div class="section-header">
+                    <h5 class="section-title"><i class="fa-solid fa-diagram-project me-2"></i>System Architecture</h5>
+                </div>
+                <div class="p-3">
+                    <!-- Channel layer -->
+                    <p class="filter-title">Input Channels</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="gb-badge badge-blue"><i class="fa-solid fa-cash-register me-1"></i>POS Terminal</span>
+                        <span class="gb-badge badge-blue"><i class="fa-solid fa-tablet-screen-button me-1"></i>Kiosk</span>
+                        <span class="gb-badge badge-purple"><i class="fa-solid fa-mobile-screen me-1"></i>Mobile App</span>
+                        <span class="gb-badge badge-purple"><i class="fa-solid fa-globe me-1"></i>Online</span>
+                        <span class="gb-badge badge-cyan"><i class="fa-solid fa-motorcycle me-1"></i>DoorDash</span>
+                        <span class="gb-badge badge-cyan"><i class="fa-solid fa-motorcycle me-1"></i>Uber Eats</span>
+                        <span class="gb-badge badge-cyan"><i class="fa-solid fa-motorcycle me-1"></i>Deliveroo</span>
+                        <span class="gb-badge badge-cyan"><i class="fa-solid fa-motorcycle me-1"></i>Talabat</span>
+                        <span class="gb-badge badge-cyan"><i class="fa-solid fa-motorcycle me-1"></i>Zomato</span>
+                    </div>
+                    <p class="filter-title">RabbitMQ Topic Exchanges</p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <div class="capability-box">
+                                <div class="text-amber mb-1"><i class="fa-solid fa-envelope-open me-1"></i><code>globalbite.orders.topic</code></div>
+                                <div class="text-gb-dim small">order.placed · order.delivered</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="capability-box">
+                                <div class="text-amber mb-1"><i class="fa-solid fa-envelope-open me-1"></i><code>globalbite.payments.topic</code></div>
+                                <div class="text-gb-dim small">payment.accepted · payment.declined</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="capability-box">
+                                <div class="text-amber mb-1"><i class="fa-solid fa-envelope-open me-1"></i><code>globalbite.kitchen.topic</code></div>
+                                <div class="text-gb-dim small">order.sent.kitchen · item.prepared · item.cooked · kitchen.metrics</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="filter-title">Event Tables → Summary Pipeline</p>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <div class="capability-box">
+                                <div class="text-amber small mono mb-1">gb_order_events</div>
+                                <div class="text-gb-dim" style="font-size:0.78rem">Raw orders with full PII. Restricted access.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="capability-box">
+                                <div class="text-amber small mono mb-1">gb_sales_summary</div>
+                                <div class="text-gb-dim" style="font-size:0.78rem">PII stripped, customer_hash only. Broadly accessible.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="capability-box">
+                                <div class="text-amber small mono mb-1">gb_kitchen_metrics</div>
+                                <div class="text-gb-dim" style="font-size:0.78rem">Per-store, per-station, per-day aggregations.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="gb-card mb-4">
+                <div class="section-header">
+                    <h5 class="section-title"><i class="fa-solid fa-earth-americas me-2"></i>Global Coverage</h5>
+                </div>
+                <div class="p-3">
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-gb">
+                            <span class="text-gb-muted"><i class="fa-solid fa-flag-usa me-2 text-amber"></i>United States</span>
+                            <span class="gb-badge badge-amber">US_EAST · WEST · CENTRAL · SOUTH</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-gb">
+                            <span class="text-gb-muted"><i class="fa-solid fa-landmark me-2 text-amber"></i>Europe</span>
+                            <span class="gb-badge badge-blue">WEST · EAST · NORTH · SOUTH</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-gb">
+                            <span class="text-gb-muted"><i class="fa-solid fa-sun me-2 text-amber"></i>Middle East</span>
+                            <span class="gb-badge badge-cyan">GULF · LEVANT</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-gb">
+                            <span class="text-gb-muted"><i class="fa-solid fa-globe-africa me-2 text-amber"></i>Africa</span>
+                            <span class="gb-badge badge-purple">N · W · E · SOUTH</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-1">
+                            <span class="text-gb-muted"><i class="fa-solid fa-globe-asia me-2 text-amber"></i>Asia-Pacific</span>
+                            <span class="gb-badge badge-green">AUSTRALIA · SE ASIA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gb-card">
+                <div class="section-header">
+                    <h5 class="section-title"><i class="fa-solid fa-link me-2"></i>Quick Links</h5>
+                </div>
+                <div class="p-2">
+                    <a href="/sales/summary" class="d-flex align-items-center gap-3 p-2 rounded text-decoration-none" style="color:var(--gb-text); transition:var(--gb-transition)" onmouseover="this.style.background='var(--gb-amber-glow)'" onmouseout="this.style.background=''">
+                        <div style="width:32px;height:32px;background:rgba(245,158,11,0.15);border-radius:6px;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-table-cells text-amber"></i></div>
+                        <div><div class="fw-semibold" style="font-size:0.84rem">Sales Summary</div><div class="text-gb-dim" style="font-size:0.75rem">PII-safe · all regions</div></div>
+                    </a>
+                    <a href="/sales/pii" class="d-flex align-items-center gap-3 p-2 rounded text-decoration-none" style="color:var(--gb-text); transition:var(--gb-transition)" onmouseover="this.style.background='rgba(239,68,68,0.05)'" onmouseout="this.style.background=''">
+                        <div style="width:32px;height:32px;background:rgba(239,68,68,0.15);border-radius:6px;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-user-shield" style="color:var(--gb-red)"></i></div>
+                        <div><div class="fw-semibold" style="font-size:0.84rem">Full Sales w/ PII</div><div class="text-gb-dim" style="font-size:0.75rem">Management only</div></div>
+                    </a>
+                    <a href="/kitchen/metrics" class="d-flex align-items-center gap-3 p-2 rounded text-decoration-none" style="color:var(--gb-text); transition:var(--gb-transition)" onmouseover="this.style.background='var(--gb-amber-glow)'" onmouseout="this.style.background=''">
+                        <div style="width:32px;height:32px;background:rgba(245,158,11,0.15);border-radius:6px;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-stopwatch text-amber"></i></div>
+                        <div><div class="fw-semibold" style="font-size:0.84rem">Kitchen Metrics</div><div class="text-gb-dim" style="font-size:0.75rem">SLA · Prep · Cook times</div></div>
+                    </a>
+                    <a href="/kitchen/events" class="d-flex align-items-center gap-3 p-2 rounded text-decoration-none" style="color:var(--gb-text); transition:var(--gb-transition)" onmouseover="this.style.background='var(--gb-amber-glow)'" onmouseout="this.style.background=''">
+                        <div style="width:32px;height:32px;background:rgba(245,158,11,0.15);border-radius:6px;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-list-check text-amber"></i></div>
+                        <div><div class="fw-semibold" style="font-size:0.84rem">Raw Kitchen Events</div><div class="text-gb-dim" style="font-size:0.75rem">Station-level event log</div></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
